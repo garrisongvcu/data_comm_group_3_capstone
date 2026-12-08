@@ -3,12 +3,13 @@ import json
 import os
 from pathlib import Path
 from typing import Any, Dict, List
-from fastapi import FastAPI
-from fastapi.responses import StreamingResponse
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel
 
 app = FastAPI(title="Academic Advising Specialist")
 AGENT_CARD = json.loads((Path(__file__).parent / "agent.json").read_text())
+SIMULATE_DELAY_SEC = float(os.environ.get("SIMULATE_DELAY_SEC", "0"))
 
 
 def compute_advising_plan(student_profile: Dict[str, Any], course_history: List[Dict[str, Any]], target_term: str) -> Dict[str, Any]:
@@ -54,18 +55,45 @@ class A2ARequest(BaseModel):
 
 
 @app.post("/a2a")
-def a2a_endpoint(req: A2ARequest) -> Dict[str, Any]:
-    if req.jsonrpc != "2.0":
-        return {"jsonrpc": "2.0", "id": req.id, "error": {"code": -32600, "message": "Invalid JSON-RPC version"}}
-    if req.method != "plan_degree_sequence":
-        return {"jsonrpc": "2.0", "id": req.id, "error": {"code": -32601, "message": f"Method not found: {req.method}"}}
+async def a2a_endpoint(raw_req: Request):
+    raw_bytes = await raw_req.body()
+    try:
+        data = json.loads(raw_bytes.decode("utf-8"))
+    except Exception as exc:
+        return JSONResponse(
+            status_code=400,
+            content={
+                "jsonrpc": "2.0",
+                "id": None,
+                "error": {"code": -32700, "message": f"Parse error: {exc}"},
+            },
+        )
+
+    req_id = data.get("id") if isinstance(data, dict) else None
+    if not isinstance(data, dict) or data.get("jsonrpc") != "2.0" or "method" not in data:
+        return JSONResponse(
+            status_code=400,
+            content={
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "error": {"code": -32600, "message": "Invalid Request"},
+            },
+        )
+
+    if SIMULATE_DELAY_SEC > 0:
+        await asyncio.sleep(SIMULATE_DELAY_SEC)
+
+    method = data.get("method")
+    params = data.get("params") or {}
+    if method != "plan_degree_sequence":
+        return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Method not found: {method}"}}
 
     plan = compute_advising_plan(
-        student_profile=req.params.get("student_profile", {}),
-        course_history=req.params.get("course_history", []),
-        target_term=str(req.params.get("target_term", "Spring 2027")),
+        student_profile=params.get("student_profile", {}),
+        course_history=params.get("course_history", []),
+        target_term=str(params.get("target_term", "Spring 2027")),
     )
-    return {"jsonrpc": "2.0", "id": req.id, "result": plan}
+    return {"jsonrpc": "2.0", "id": req_id, "result": plan}
 
 
 @app.post("/stream")

@@ -12,11 +12,12 @@ from pydantic import BaseModel
 from security import auth_headers_for, redact_sensitive_data
 from telemetry import HopTimer, log_structured, new_traceparent
 
-app = FastAPI(title="Campus Assistant Coordinator (Phase 5)")
+app = FastAPI(title="Campus Assistant Coordinator (Phase 6)")
 
 ADVISING_URL = os.environ.get("ADVISING_URL", "http://localhost:8081")
 IT_AGENT_URL = os.environ.get("IT_AGENT_URL", "http://localhost:8082")
 BOOKSTORE_AGENT_URL = os.environ.get("BOOKSTORE_AGENT_URL", "http://localhost:8083")
+A2A_TIMEOUT_SEC = float(os.environ.get("A2A_TIMEOUT_SEC", "3.5"))
 
 
 class AskRequest(BaseModel):
@@ -51,6 +52,7 @@ async def a2a_call_traced(
     params: Dict[str, Any],
     req_id: str,
     traceparent: str,
+    timeout_sec: float = A2A_TIMEOUT_SEC,
 ) -> tuple[Dict[str, Any], Dict[str, Any]]:
     endpoint = f"{base_url.rstrip('/')}/a2a"
     payload = {
@@ -64,24 +66,29 @@ async def a2a_call_traced(
     headers["traceparent"] = traceparent
 
     try:
-        resp = await client.post(endpoint, json=payload, headers=headers, timeout=15.0)
+        resp = await client.post(endpoint, json=payload, headers=headers, timeout=timeout_sec)
         status = resp.status_code
         resp.raise_for_status()
         body = resp.json()
         if "error" in body:
             hop_stat = timer.finish(body, status_code=status, error=str(body["error"]))
-            return {"error": body["error"]}, hop_stat
+            return {"error": body["error"], "timed_out": False}, hop_stat
         result = body.get("result", {})
         hop_stat = timer.finish(body, status_code=status)
         return result, hop_stat
+    except httpx.TimeoutException as exc:
+        err_msg = f"A2A timeout after {timeout_sec}s ({type(exc).__name__})"
+        hop_stat = timer.finish({"error": err_msg, "timed_out": True}, status_code=504, error=err_msg)
+        log_structured("WARNING", "a2a_hop_timeout", {"hop": hop_name, "timeout_sec": timeout_sec, "error": err_msg})
+        return {"error": err_msg, "timed_out": True}, hop_stat
     except Exception as exc:
         hop_stat = timer.finish({"error": str(exc)}, status_code=502, error=str(exc))
-        return {"error": str(exc)}, hop_stat
+        return {"error": str(exc), "timed_out": False}, hop_stat
 
 
 @app.get("/health")
 def health() -> Dict[str, str]:
-    return {"status": "ok", "phase": "5"}
+    return {"status": "ok", "phase": "6", "a2a_timeout_sec": str(A2A_TIMEOUT_SEC)}
 
 
 @app.get("/cards")
@@ -97,7 +104,7 @@ async def discover_cards() -> Dict[str, Any]:
             card_url = f"{url.rstrip('/')}/.well-known/agent.json"
             try:
                 headers = await auth_headers_for(card_url)
-                r = await client.get(card_url, headers=headers, timeout=5.0)
+                r = await client.get(card_url, headers=headers, timeout=A2A_TIMEOUT_SEC)
                 r.raise_for_status()
                 cards[name] = r.json()
             except Exception as exc:
@@ -189,6 +196,7 @@ async def ask(req: AskRequest, http_req: Request) -> Dict[str, Any]:
     telemetry_summary = {
         "trace_id": trace_id,
         "traceparent": traceparent,
+        "a2a_timeout_sec": A2A_TIMEOUT_SEC,
         "hop_count": len(hops),
         "total_latency_ms": total_latency_ms,
         "total_hop_message_bytes": total_msg_bytes,

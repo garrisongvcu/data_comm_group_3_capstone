@@ -4,8 +4,8 @@ import uuid
 from pathlib import Path
 from typing import Any, Dict, List
 import httpx
-from fastapi import FastAPI
-from pydantic import BaseModel
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
 from security import auth_headers_for
 
@@ -47,21 +47,38 @@ def get_agent_card() -> Dict[str, Any]:
     return AGENT_CARD
 
 
-class A2ARequest(BaseModel):
-    jsonrpc: str = "2.0"
-    id: Any = "req-1"
-    method: str
-    params: Dict[str, Any] = {}
-
-
 @app.post("/a2a")
-async def a2a_endpoint(req: A2ARequest) -> Dict[str, Any]:
-    if req.jsonrpc != "2.0":
-        return {"jsonrpc": "2.0", "id": req.id, "error": {"code": -32600, "message": "Invalid JSON-RPC version"}}
-    if req.method != "lookup_course_materials":
-        return {"jsonrpc": "2.0", "id": req.id, "error": {"code": -32601, "message": f"Method not found: {req.method}"}}
+async def a2a_endpoint(raw_req: Request):
+    raw_bytes = await raw_req.body()
+    try:
+        data = json.loads(raw_bytes.decode("utf-8"))
+    except Exception as exc:
+        return JSONResponse(
+            status_code=400,
+            content={
+                "jsonrpc": "2.0",
+                "id": None,
+                "error": {"code": -32700, "message": f"Parse error: {exc}"},
+            },
+        )
 
-    courses: List[str] = list(req.params.get("courses", []))
+    req_id = data.get("id") if isinstance(data, dict) else None
+    if not isinstance(data, dict) or data.get("jsonrpc") != "2.0" or "method" not in data:
+        return JSONResponse(
+            status_code=400,
+            content={
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "error": {"code": -32600, "message": "Invalid Request"},
+            },
+        )
+
+    method = data.get("method")
+    params = data.get("params") or {}
+    if method != "lookup_course_materials":
+        return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Method not found: {method}"}}
+
+    courses: List[str] = list(params.get("courses", []))
     async with httpx.AsyncClient() as client:
         books_resp = await call_mcp(client, "get_course_books", {"courses": courses})
         enriched = []
@@ -72,7 +89,7 @@ async def a2a_endpoint(req: A2ARequest) -> Dict[str, Any]:
                 course_books.append({**b, "pricing": deals})
             enriched.append({"course": entry.get("course"), "books": course_books})
 
-    return {"jsonrpc": "2.0", "id": req.id, "result": {"materials": enriched}}
+    return {"jsonrpc": "2.0", "id": req_id, "result": {"materials": enriched}}
 
 
 if __name__ == "__main__":
