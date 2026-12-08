@@ -1,0 +1,17 @@
+{
+  "name": "it-helpdesk-specialist",
+  "displayName": "IT Helpdesk Specialist",
+  "description": "Troubleshoots campus tech issues (Wi-Fi, password, portal login) and drafts support tickets via it-helpdesk-mcp.",
+  "protocol": "A2A/JSON-RPC-2.0",
+  "endpoints": {
+    "rpc": "/a2a",
+    "agentCard": "/.well-known/agent.json"
+  },
+  "skills": [
+    {
+      "id": "troubleshoot_it_issue",
+      "name": "Troubleshoot IT Issue",
+      "description": "Searches KB solutions and drafts a synthetic support ticket via MCP."
+    }
+  ]
+}

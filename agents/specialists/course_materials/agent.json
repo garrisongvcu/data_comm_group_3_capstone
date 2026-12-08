@@ -1,0 +1,17 @@
+{
+  "name": "course-materials-specialist",
+  "displayName": "Course Materials (Bookstore) Specialist",
+  "description": "Finds required textbooks and compares 6-month buy vs. rent prices via course-materials-mcp.",
+  "protocol": "A2A/JSON-RPC-2.0",
+  "endpoints": {
+    "rpc": "/a2a",
+    "agentCard": "/.well-known/agent.json"
+  },
+  "skills": [
+    {
+      "id": "lookup_course_materials",
+      "name": "Lookup Course Materials",
+      "description": "Retrieves textbooks and buy vs. rent pricing for recommended courses (comparison only; no checkout)."
+    }
+  ]
+}
