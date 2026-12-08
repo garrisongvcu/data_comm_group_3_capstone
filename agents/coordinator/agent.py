@@ -8,7 +8,9 @@ from fastapi import FastAPI
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
-app = FastAPI(title="Campus Assistant Coordinator (Phase 3)")
+from security import auth_headers_for, redact_sensitive_data
+
+app = FastAPI(title="Campus Assistant Coordinator (Phase 4)")
 
 ADVISING_URL = os.environ.get("ADVISING_URL", "http://localhost:8081")
 IT_AGENT_URL = os.environ.get("IT_AGENT_URL", "http://localhost:8082")
@@ -40,13 +42,15 @@ def detect_intents(question: str) -> Dict[str, bool]:
 
 
 async def a2a_call(client: httpx.AsyncClient, base_url: str, method: str, params: Dict[str, Any], req_id: str) -> Dict[str, Any]:
+    endpoint = f"{base_url.rstrip('/')}/a2a"
+    headers = await auth_headers_for(endpoint)
     payload = {
         "jsonrpc": "2.0",
         "id": req_id,
         "method": method,
         "params": params,
     }
-    resp = await client.post(f"{base_url.rstrip('/')}/a2a", json=payload, timeout=15.0)
+    resp = await client.post(endpoint, json=payload, headers=headers, timeout=15.0)
     resp.raise_for_status()
     body = resp.json()
     if "error" in body:
@@ -56,7 +60,7 @@ async def a2a_call(client: httpx.AsyncClient, base_url: str, method: str, params
 
 @app.get("/health")
 def health() -> Dict[str, str]:
-    return {"status": "ok", "phase": "3"}
+    return {"status": "ok", "phase": "4"}
 
 
 @app.get("/cards")
@@ -69,18 +73,22 @@ async def discover_cards() -> Dict[str, Any]:
     cards: Dict[str, Any] = {}
     async with httpx.AsyncClient() as client:
         for name, url in targets.items():
+            card_url = f"{url.rstrip('/')}/.well-known/agent.json"
             try:
-                r = await client.get(f"{url.rstrip('/')}/.well-known/agent.json", timeout=5.0)
+                headers = await auth_headers_for(card_url)
+                r = await client.get(card_url, headers=headers, timeout=5.0)
                 r.raise_for_status()
                 cards[name] = r.json()
             except Exception as exc:
                 cards[name] = {"error": str(exc), "url": url}
-    return {"agent_cards": cards}
+    return redact_sensitive_data({"agent_cards": cards})
 
 
 @app.post("/ask")
 async def ask(req: AskRequest) -> Dict[str, Any]:
-    intents = detect_intents(req.question)
+    clean_question = redact_sensitive_data(req.question)
+    clean_alias = redact_sensitive_data(req.student_alias)
+    intents = detect_intents(clean_question)
     hop_prefix = f"hop-{uuid.uuid4().hex[:6]}"
 
     it_result: Optional[Dict[str, Any]] = None
@@ -98,7 +106,7 @@ async def ask(req: AskRequest) -> Dict[str, Any]:
                     client,
                     IT_AGENT_URL,
                     "troubleshoot_it_issue",
-                    {"query": req.question, "student_alias": req.student_alias},
+                    {"query": clean_question, "student_alias": clean_alias},
                     f"{hop_prefix}-it",
                 )
             )
@@ -133,7 +141,6 @@ async def ask(req: AskRequest) -> Dict[str, Any]:
                     elif key == "advising":
                         advising_result = outcome
 
-        # Sequential step: Course Materials runs AFTER Academic Advising returns recommended courses
         if intents["books"]:
             courses = (advising_result or {}).get("recommended_courses") or ["Information Systems 610"]
             try:
@@ -147,9 +154,9 @@ async def ask(req: AskRequest) -> Dict[str, Any]:
             except Exception as exc:
                 books_result = {"error": str(exc)}
 
-    return {
-        "question": req.question,
-        "student_alias": req.student_alias,
+    response_payload = {
+        "question": clean_question,
+        "student_alias": clean_alias,
         "execution_order": {
             "parallel_stage": [k for k in ["it", "advising"] if intents[k]],
             "sequential_stage": ["course_materials"] if intents["books"] else [],
@@ -158,18 +165,23 @@ async def ask(req: AskRequest) -> Dict[str, Any]:
         "academic_advising": advising_result,
         "course_materials": books_result,
     }
+    return redact_sensitive_data(response_payload)
 
 
 @app.post("/ask/stream")
 async def ask_stream(req: AskRequest) -> StreamingResponse:
     async def event_stream():
         stream_id = f"stream-{uuid.uuid4().hex[:6]}"
-        yield f"event: coordinator_start\ndata: {json.dumps({'id': stream_id, 'question': req.question})}\n\n"
+        clean_q = redact_sensitive_data(req.question)
+        yield f"event: coordinator_start\ndata: {json.dumps({'id': stream_id, 'question': clean_q})}\n\n"
 
+        stream_url = f"{ADVISING_URL.rstrip('/')}/stream"
+        headers = await auth_headers_for(stream_url)
         async with httpx.AsyncClient() as client:
             async with client.stream(
                 "POST",
-                f"{ADVISING_URL.rstrip('/')}/stream",
+                stream_url,
+                headers=headers,
                 json={
                     "jsonrpc": "2.0",
                     "id": stream_id,
@@ -184,7 +196,8 @@ async def ask_stream(req: AskRequest) -> StreamingResponse:
             ) as resp:
                 async for line in resp.aiter_lines():
                     if line:
-                        yield f"{line}\n"
+                        redacted_line = redact_sensitive_data(line)
+                        yield f"{redacted_line}\n"
                 yield "\n"
 
     return StreamingResponse(event_stream(), media_type="text/event-stream")
