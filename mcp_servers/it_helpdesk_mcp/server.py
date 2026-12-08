@@ -1,15 +1,12 @@
 import os
 import uuid
-from mcp.server.fastmcp import FastMCP
+from typing import Any, Dict, List
+from fastapi import FastAPI
+from pydantic import BaseModel
 
-mcp = FastMCP(
-    "it-helpdesk-mcp",
-    host="0.0.0.0",
-    port=int(os.environ.get("PORT", 8080)),
-)
+app = FastAPI(title="it-helpdesk-mcp")
 
-# Synthetic troubleshooting knowledge base (fake/practice data only)
-KB_ARTICLES = [
+KB_ARTICLES: List[Dict[str, Any]] = [
     {
         "id": "KB-101",
         "topic": "wifi",
@@ -42,9 +39,8 @@ KB_ARTICLES = [
     },
 ]
 
-@mcp.tool()
-def search_kb_solutions(query: str) -> dict:
-    """Search knowledge base articles for troubleshooting steps."""
+
+def search_kb_solutions(query: str) -> Dict[str, Any]:
     q = query.lower()
     matches = [
         article for article in KB_ARTICLES
@@ -54,9 +50,8 @@ def search_kb_solutions(query: str) -> dict:
         matches = [KB_ARTICLES[0]]
     return {"matches": matches}
 
-@mcp.tool()
-def create_support_ticket(student_alias: str, category: str, summary: str) -> dict:
-    """Draft a support ticket using a synthetic student alias (draft only)."""
+
+def create_support_ticket(student_alias: str, category: str, summary: str) -> Dict[str, Any]:
     ticket_id = f"DRAFT-IT-{uuid.uuid4().hex[:6].upper()}"
     return {
         "status": "drafted",
@@ -67,5 +62,82 @@ def create_support_ticket(student_alias: str, category: str, summary: str) -> di
         "action_scope": "draft_only",
     }
 
+
+class JsonRpcRequest(BaseModel):
+    jsonrpc: str = "2.0"
+    id: Any = 1
+    method: str
+    params: Dict[str, Any] = {}
+
+
+@app.get("/health")
+def health() -> Dict[str, str]:
+    return {"status": "ok", "service": "it-helpdesk-mcp"}
+
+
+@app.post("/mcp")
+def mcp_endpoint(req: JsonRpcRequest) -> Dict[str, Any]:
+    if req.method == "initialize":
+        return {
+            "jsonrpc": "2.0",
+            "id": req.id,
+            "result": {
+                "protocolVersion": "2024-11-05",
+                "serverInfo": {"name": "it-helpdesk-mcp", "version": "0.1.0"},
+                "capabilities": {"tools": {}},
+            },
+        }
+    if req.method == "tools/list":
+        return {
+            "jsonrpc": "2.0",
+            "id": req.id,
+            "result": {
+                "tools": [
+                    {
+                        "name": "search_kb_solutions",
+                        "description": "Find troubleshooting articles for an IT issue.",
+                    },
+                    {
+                        "name": "create_support_ticket",
+                        "description": "Draft a support ticket using a synthetic student alias.",
+                    },
+                ]
+            },
+        }
+    if req.method == "tools/call":
+        tool_name = req.params.get("name")
+        args = req.params.get("arguments", {})
+        if tool_name == "search_kb_solutions":
+            data = search_kb_solutions(query=str(args.get("query", "")))
+        elif tool_name == "create_support_ticket":
+            data = create_support_ticket(
+                student_alias=str(args.get("student_alias", "synthetic_student_01")),
+                category=str(args.get("category", "IT Helpdesk")),
+                summary=str(args.get("summary", "")),
+            )
+        else:
+            return {
+                "jsonrpc": "2.0",
+                "id": req.id,
+                "error": {"code": -32601, "message": f"Unknown tool: {tool_name}"},
+            }
+        return {
+            "jsonrpc": "2.0",
+            "id": req.id,
+            "result": {
+                "content": [{"type": "text", "text": str(data)}],
+                "structuredContent": data,
+            },
+        }
+    return {
+        "jsonrpc": "2.0",
+        "id": req.id,
+        "error": {"code": -32601, "message": f"Method not found: {req.method}"},
+    }
+
+
 if __name__ == "__main__":
-    mcp.run(transport="streamable-http")
+    import uvicorn
+
+    port = int(os.environ.get("PORT", "8080"))
+    uvicorn.run(app, host="0.0.0.0", port=port)
