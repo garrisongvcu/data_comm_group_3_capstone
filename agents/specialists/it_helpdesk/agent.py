@@ -7,6 +7,8 @@ import httpx
 from fastapi import FastAPI
 from pydantic import BaseModel
 
+from security import auth_headers_for
+
 app = FastAPI(title="IT Helpdesk Specialist")
 AGENT_CARD = json.loads((Path(__file__).parent / "agent.json").read_text())
 IT_MCP_URL = os.environ.get(
@@ -17,8 +19,10 @@ FALLBACK_CONTACT = "IT Support Center at (804) 828-2227"
 
 
 async def call_mcp(client: httpx.AsyncClient, tool_name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    headers = await auth_headers_for(IT_MCP_URL)
     resp = await client.post(
         IT_MCP_URL,
+        headers=headers,
         json={
             "jsonrpc": "2.0",
             "id": f"mcp-{uuid.uuid4().hex[:8]}",

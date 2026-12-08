@@ -7,14 +7,18 @@ import httpx
 from fastapi import FastAPI
 from pydantic import BaseModel
 
+from security import auth_headers_for
+
 app = FastAPI(title="Course Materials Specialist")
 AGENT_CARD = json.loads((Path(__file__).parent / "agent.json").read_text())
 BOOKSTORE_MCP_URL = os.environ.get("BOOKSTORE_MCP_URL", "http://localhost:8080/mcp")
 
 
 async def call_mcp(client: httpx.AsyncClient, tool_name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    headers = await auth_headers_for(BOOKSTORE_MCP_URL)
     resp = await client.post(
         BOOKSTORE_MCP_URL,
+        headers=headers,
         json={
             "jsonrpc": "2.0",
             "id": f"mcp-{uuid.uuid4().hex[:8]}",
