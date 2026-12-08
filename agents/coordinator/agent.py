@@ -1,16 +1,18 @@
 import asyncio
 import json
 import os
+import time
 import uuid
 from typing import Any, Dict, List, Optional
 import httpx
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from security import auth_headers_for, redact_sensitive_data
+from telemetry import HopTimer, log_structured, new_traceparent
 
-app = FastAPI(title="Campus Assistant Coordinator (Phase 4)")
+app = FastAPI(title="Campus Assistant Coordinator (Phase 5)")
 
 ADVISING_URL = os.environ.get("ADVISING_URL", "http://localhost:8081")
 IT_AGENT_URL = os.environ.get("IT_AGENT_URL", "http://localhost:8082")
@@ -41,26 +43,45 @@ def detect_intents(question: str) -> Dict[str, bool]:
     return {"it": wants_it, "advising": wants_advising, "books": wants_books}
 
 
-async def a2a_call(client: httpx.AsyncClient, base_url: str, method: str, params: Dict[str, Any], req_id: str) -> Dict[str, Any]:
+async def a2a_call_traced(
+    client: httpx.AsyncClient,
+    hop_name: str,
+    base_url: str,
+    method: str,
+    params: Dict[str, Any],
+    req_id: str,
+    traceparent: str,
+) -> tuple[Dict[str, Any], Dict[str, Any]]:
     endpoint = f"{base_url.rstrip('/')}/a2a"
-    headers = await auth_headers_for(endpoint)
     payload = {
         "jsonrpc": "2.0",
         "id": req_id,
         "method": method,
         "params": params,
     }
-    resp = await client.post(endpoint, json=payload, headers=headers, timeout=15.0)
-    resp.raise_for_status()
-    body = resp.json()
-    if "error" in body:
-        return {"error": body["error"]}
-    return body.get("result", {})
+    timer = HopTimer(hop_name, endpoint, method, payload)
+    headers = await auth_headers_for(endpoint)
+    headers["traceparent"] = traceparent
+
+    try:
+        resp = await client.post(endpoint, json=payload, headers=headers, timeout=15.0)
+        status = resp.status_code
+        resp.raise_for_status()
+        body = resp.json()
+        if "error" in body:
+            hop_stat = timer.finish(body, status_code=status, error=str(body["error"]))
+            return {"error": body["error"]}, hop_stat
+        result = body.get("result", {})
+        hop_stat = timer.finish(body, status_code=status)
+        return result, hop_stat
+    except Exception as exc:
+        hop_stat = timer.finish({"error": str(exc)}, status_code=502, error=str(exc))
+        return {"error": str(exc)}, hop_stat
 
 
 @app.get("/health")
 def health() -> Dict[str, str]:
-    return {"status": "ok", "phase": "4"}
+    return {"status": "ok", "phase": "5"}
 
 
 @app.get("/cards")
@@ -85,7 +106,15 @@ async def discover_cards() -> Dict[str, Any]:
 
 
 @app.post("/ask")
-async def ask(req: AskRequest) -> Dict[str, Any]:
+async def ask(req: AskRequest, http_req: Request) -> Dict[str, Any]:
+    req_start = time.perf_counter()
+    incoming_tp = http_req.headers.get("traceparent")
+    if incoming_tp:
+        traceparent = incoming_tp
+        trace_id = incoming_tp.split("-")[1] if len(incoming_tp.split("-")) >= 2 else uuid.uuid4().hex
+    else:
+        traceparent, trace_id = new_traceparent()
+
     clean_question = redact_sensitive_data(req.question)
     clean_alias = redact_sensitive_data(req.student_alias)
     intents = detect_intents(clean_question)
@@ -94,27 +123,31 @@ async def ask(req: AskRequest) -> Dict[str, Any]:
     it_result: Optional[Dict[str, Any]] = None
     advising_result: Optional[Dict[str, Any]] = None
     books_result: Optional[Dict[str, Any]] = None
+    hops: List[Dict[str, Any]] = []
 
     async with httpx.AsyncClient() as client:
-        parallel_tasks = []
+        parallel_coros = []
         task_keys = []
 
         if intents["it"]:
             task_keys.append("it")
-            parallel_tasks.append(
-                a2a_call(
+            parallel_coros.append(
+                a2a_call_traced(
                     client,
+                    "coordinator->it_helpdesk",
                     IT_AGENT_URL,
                     "troubleshoot_it_issue",
                     {"query": clean_question, "student_alias": clean_alias},
                     f"{hop_prefix}-it",
+                    traceparent,
                 )
             )
         if intents["advising"]:
             task_keys.append("advising")
-            parallel_tasks.append(
-                a2a_call(
+            parallel_coros.append(
+                a2a_call_traced(
                     client,
+                    "coordinator->academic_advising",
                     ADVISING_URL,
                     "plan_degree_sequence",
                     {
@@ -123,36 +156,59 @@ async def ask(req: AskRequest) -> Dict[str, Any]:
                         "target_term": req.target_term,
                     },
                     f"{hop_prefix}-adv",
+                    traceparent,
                 )
             )
 
-        if parallel_tasks:
-            gathered = await asyncio.gather(*parallel_tasks, return_exceptions=True)
-            for key, outcome in zip(task_keys, gathered):
-                if isinstance(outcome, Exception):
-                    err = {"error": str(outcome)}
-                    if key == "it":
-                        it_result = err
-                    elif key == "advising":
-                        advising_result = err
-                else:
-                    if key == "it":
-                        it_result = outcome
-                    elif key == "advising":
-                        advising_result = outcome
+        if parallel_coros:
+            gathered = await asyncio.gather(*parallel_coros)
+            for key, (res_data, hop_stat) in zip(task_keys, gathered):
+                hops.append(hop_stat)
+                if key == "it":
+                    it_result = res_data
+                elif key == "advising":
+                    advising_result = res_data
 
         if intents["books"]:
             courses = (advising_result or {}).get("recommended_courses") or ["Information Systems 610"]
-            try:
-                books_result = await a2a_call(
-                    client,
-                    BOOKSTORE_AGENT_URL,
-                    "lookup_course_materials",
-                    {"courses": courses},
-                    f"{hop_prefix}-books",
-                )
-            except Exception as exc:
-                books_result = {"error": str(exc)}
+            books_data, books_hop = await a2a_call_traced(
+                client,
+                "coordinator->course_materials",
+                BOOKSTORE_AGENT_URL,
+                "lookup_course_materials",
+                {"courses": courses},
+                f"{hop_prefix}-books",
+                traceparent,
+            )
+            hops.append(books_hop)
+            books_result = books_data
+
+    total_latency_ms = round((time.perf_counter() - req_start) * 1000.0, 2)
+    total_msg_bytes = sum(h["total_message_bytes"] for h in hops)
+
+    telemetry_summary = {
+        "trace_id": trace_id,
+        "traceparent": traceparent,
+        "hop_count": len(hops),
+        "total_latency_ms": total_latency_ms,
+        "total_hop_message_bytes": total_msg_bytes,
+        "hops": hops,
+    }
+
+    log_structured(
+        "INFO",
+        "coordinator_ask_completed",
+        redact_sensitive_data(
+            {
+                "trace_id": trace_id,
+                "student_alias": clean_alias,
+                "hop_count": len(hops),
+                "total_latency_ms": total_latency_ms,
+                "total_hop_message_bytes": total_msg_bytes,
+                "hops": hops,
+            }
+        ),
+    )
 
     response_payload = {
         "question": clean_question,
@@ -164,6 +220,7 @@ async def ask(req: AskRequest) -> Dict[str, Any]:
         "it_helpdesk": it_result,
         "academic_advising": advising_result,
         "course_materials": books_result,
+        "telemetry": telemetry_summary,
     }
     return redact_sensitive_data(response_payload)
 
@@ -172,11 +229,13 @@ async def ask(req: AskRequest) -> Dict[str, Any]:
 async def ask_stream(req: AskRequest) -> StreamingResponse:
     async def event_stream():
         stream_id = f"stream-{uuid.uuid4().hex[:6]}"
+        traceparent, trace_id = new_traceparent()
         clean_q = redact_sensitive_data(req.question)
-        yield f"event: coordinator_start\ndata: {json.dumps({'id': stream_id, 'question': clean_q})}\n\n"
+        yield f"event: coordinator_start\ndata: {json.dumps({'id': stream_id, 'trace_id': trace_id, 'question': clean_q})}\n\n"
 
         stream_url = f"{ADVISING_URL.rstrip('/')}/stream"
         headers = await auth_headers_for(stream_url)
+        headers["traceparent"] = traceparent
         async with httpx.AsyncClient() as client:
             async with client.stream(
                 "POST",
@@ -196,8 +255,7 @@ async def ask_stream(req: AskRequest) -> StreamingResponse:
             ) as resp:
                 async for line in resp.aiter_lines():
                     if line:
-                        redacted_line = redact_sensitive_data(line)
-                        yield f"{redacted_line}\n"
+                        yield f"{redact_sensitive_data(line)}\n"
                 yield "\n"
 
     return StreamingResponse(event_stream(), media_type="text/event-stream")
