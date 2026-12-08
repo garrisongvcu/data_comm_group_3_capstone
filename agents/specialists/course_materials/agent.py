@@ -1,0 +1,76 @@
+import json
+import os
+import uuid
+from pathlib import Path
+from typing import Any, Dict, List
+import httpx
+from fastapi import FastAPI
+from pydantic import BaseModel
+
+app = FastAPI(title="Course Materials Specialist")
+AGENT_CARD = json.loads((Path(__file__).parent / "agent.json").read_text())
+BOOKSTORE_MCP_URL = os.environ.get("BOOKSTORE_MCP_URL", "http://localhost:8080/mcp")
+
+
+async def call_mcp(client: httpx.AsyncClient, tool_name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    resp = await client.post(
+        BOOKSTORE_MCP_URL,
+        json={
+            "jsonrpc": "2.0",
+            "id": f"mcp-{uuid.uuid4().hex[:8]}",
+            "method": "tools/call",
+            "params": {"name": tool_name, "arguments": arguments},
+        },
+        timeout=10.0,
+    )
+    resp.raise_for_status()
+    body = resp.json()
+    res = body.get("result", {})
+    if isinstance(res, dict) and "structuredContent" in res:
+        return res["structuredContent"]
+    text = res.get("content", [{}])[0].get("text", "{}")
+    return json.loads(text)
+
+
+@app.get("/health")
+def health() -> Dict[str, str]:
+    return {"status": "ok", "agent": "course-materials-specialist"}
+
+
+@app.get("/.well-known/agent.json")
+@app.get("/agent.json")
+def get_agent_card() -> Dict[str, Any]:
+    return AGENT_CARD
+
+
+class A2ARequest(BaseModel):
+    jsonrpc: str = "2.0"
+    id: Any = "req-1"
+    method: str
+    params: Dict[str, Any] = {}
+
+
+@app.post("/a2a")
+async def a2a_endpoint(req: A2ARequest) -> Dict[str, Any]:
+    if req.jsonrpc != "2.0":
+        return {"jsonrpc": "2.0", "id": req.id, "error": {"code": -32600, "message": "Invalid JSON-RPC version"}}
+    if req.method != "lookup_course_materials":
+        return {"jsonrpc": "2.0", "id": req.id, "error": {"code": -32601, "message": f"Method not found: {req.method}"}}
+
+    courses: List[str] = list(req.params.get("courses", []))
+    async with httpx.AsyncClient() as client:
+        books_resp = await call_mcp(client, "get_course_books", {"courses": courses})
+        enriched = []
+        for entry in books_resp.get("courses", []):
+            course_books = []
+            for b in entry.get("books", []):
+                deals = await call_mcp(client, "get_price_history_and_deals", {"isbn": b["isbn"]})
+                course_books.append({**b, "pricing": deals})
+            enriched.append({"course": entry.get("course"), "books": course_books})
+
+    return {"jsonrpc": "2.0", "id": req.id, "result": {"materials": enriched}}
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", "8080")))
