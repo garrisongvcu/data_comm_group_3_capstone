@@ -1,0 +1,337 @@
+{
+  "term": "Spring 2027",
+  "subject": "Information Systems",
+  "campus": "Monroe Park",
+  "source": "VCU Office of the University Registrar - Browse Classes (Spring 2027)",
+  "courses": [
+    {
+      "subject": "Information Systems",
+      "course_number": "202",
+      "title": "INTRO TO IS DEV TECHNOLOGIES",
+      "credits": 3,
+      "prerequisites": [],
+      "sections": [
+        {"section": "004", "crn": 25838, "instructor": "Elena Olson", "days": ["T", "R"], "time": "09:30 AM - 10:45 AM", "seats_available": 10, "capacity": 45, "waitlist_available": 10},
+        {"section": "901", "crn": 25837, "instructor": "Derrick Worsley", "days": ["M", "W"], "time": "04:00 PM - 05:15 PM", "seats_available": 24, "capacity": 45, "waitlist_available": 10}
+      ]
+    },
+    {
+      "subject": "Information Systems",
+      "course_number": "292",
+      "title": "DATA PREPARATION FOR AI",
+      "credits": 3,
+      "prerequisites": [],
+      "sections": [
+        {"section": "001", "crn": 52443, "instructor": "Peter Aiken", "days": [], "time": "TBA", "seats_available": 85, "capacity": 90, "waitlist_available": 10}
+      ]
+    },
+    {
+      "subject": "Information Systems",
+      "course_number": "300",
+      "title": "INFO TECHNOLOGY INFRASTRUCTURE",
+      "credits": 3,
+      "prerequisites": ["Information Systems 202"],
+      "sections": [
+        {"section": "001", "crn": 13366, "instructor": "Michael McGarry", "days": ["M", "W"], "time": "12:30 PM - 01:45 PM", "seats_available": 0, "capacity": 35, "waitlist_available": 10, "status": "FULL"},
+        {"section": "002", "crn": 46899, "instructor": "Michael McGarry", "days": ["M", "W"], "time": "11:00 AM - 12:15 PM", "seats_available": 12, "capacity": 35, "waitlist_available": 10},
+        {"section": "902", "crn": 40078, "instructor": "Eric Rzeszut", "days": ["M"], "time": "07:00 PM - 09:40 PM", "seats_available": 13, "capacity": 40, "waitlist_available": 10}
+      ]
+    },
+    {
+      "subject": "Information Systems",
+      "course_number": "320",
+      "title": "ARTIFICIAL INTEL FOR BUSINESS",
+      "credits": 3,
+      "prerequisites": [],
+      "sections": [
+        {"section": "002", "crn": 34220, "instructor": "Benjamin Marlin", "days": ["M", "W"], "time": "02:00 PM - 03:15 PM", "seats_available": 0, "capacity": 50, "waitlist_available": 9, "status": "FULL"},
+        {"section": "003", "crn": 42925, "instructor": "Benjamin Marlin", "days": ["T", "R"], "time": "09:30 AM - 10:45 AM", "seats_available": 0, "capacity": 40, "waitlist_available": 4, "status": "FULL"},
+        {"section": "901", "crn": 32282, "instructor": "Saheli Das", "days": ["M", "W"], "time": "05:30 PM - 06:45 PM", "modality": "Online-synchronous", "no_cost_materials": true, "seats_available": 0, "capacity": 45, "waitlist_available": 7, "status": "FULL"}
+      ]
+    },
+    {
+      "subject": "Information Systems",
+      "course_number": "350",
+      "title": "INTERMEDIATE PROGRAMMING",
+      "credits": 3,
+      "prerequisites": ["Information Systems 202"],
+      "sections": [
+        {"section": "001", "crn": 24536, "instructor": "Elena Olson", "days": ["M", "W"], "time": "09:30 AM - 10:45 AM", "modality": "Hybrid-asynchronous", "no_cost_materials": true, "seats_available": 13, "capacity": 40, "waitlist_available": 10},
+        {"section": "002", "crn": 46902, "instructor": "Elena Olson", "days": ["T", "R"], "time": "11:00 AM - 12:15 PM", "modality": "Face-to-Face", "seats_available": 10, "capacity": 40, "waitlist_available": 10},
+        {"section": "902", "crn": 50446, "instructor": "Matthew Frame", "days": ["M"], "time": "07:00 PM - 09:40 PM", "modality": "Online-synchronous", "seats_available": 19, "capacity": 40, "waitlist_available": 10}
+      ]
+    },
+    {
+      "subject": "Information Systems",
+      "course_number": "360",
+      "title": "BUSINESS INFORMATION SYSTEMS",
+      "credits": 3,
+      "prerequisites": [],
+      "sections": [
+        {"section": "001", "crn": 13371, "instructor": "Amita Chin", "days": [], "time": "TBA", "modality": "Online-asynchronous", "seats_available": 0, "capacity": 40, "waitlist_available": 0, "status": "FULL"},
+        {"section": "002", "crn": 44900, "instructor": "Mark Wensell", "days": ["T", "R"], "time": "11:00 AM - 12:15 PM", "modality": "Face-to-Face", "seats_available": 0, "capacity": 150, "waitlist_available": 5, "status": "FULL"},
+        {"section": "904", "crn": 50507, "instructor": "Mark Wensell", "days": ["T", "R"], "time": "05:30 PM - 06:45 PM", "modality": "Face-to-Face", "seats_available": 18, "capacity": 150, "waitlist_available": 10}
+      ]
+    },
+    {
+      "subject": "Information Systems",
+      "course_number": "361",
+      "title": "SYSTEMS ANALYSIS AND DESIGN",
+      "credits": 3,
+      "prerequisites": ["Information Systems 360"],
+      "sections": [
+        {"section": "001", "crn": 17997, "instructor": "John Skaritza", "days": ["T", "R"], "time": "03:30 PM - 04:45 PM", "modality": "Face-to-Face", "seats_available": 17, "capacity": 40, "waitlist_available": 10},
+        {"section": "002", "crn": 34295, "instructor": "Elena Olson", "days": [], "time": "TBA", "modality": "Online-asynchronous", "seats_available": 0, "capacity": 38, "waitlist_available": 0, "status": "FULL"},
+        {"section": "902", "crn": 29459, "instructor": "Husnain Ahmed", "days": ["W"], "time": "07:00 PM - 09:40 PM", "modality": "Face-to-Face", "seats_available": 36, "capacity": 45, "waitlist_available": 10}
+      ]
+    },
+    {
+      "subject": "Information Systems",
+      "course_number": "364",
+      "title": "DATABASE SYSTEMS",
+      "credits": 3,
+      "prerequisites": ["Information Systems 360"],
+      "sections": [
+        {"section": "001", "crn": 22373, "instructor": "Ugochukwu Etudo", "days": ["T", "R"], "time": "12:30 PM - 01:45 PM", "modality": "Hybrid-synchronous", "seats_available": 22, "capacity": 36, "waitlist_available": 10},
+        {"section": "002", "crn": 46890, "instructor": "Amita Chin", "days": ["F"], "time": "09:30 AM - 10:45 AM", "modality": "Hybrid-asynchronous", "seats_available": 10, "capacity": 40, "waitlist_available": 10},
+        {"section": "901", "crn": 34521, "instructor": "Annetta Johnson", "days": ["T"], "time": "07:00 PM - 09:40 PM", "modality": "Online-synchronous", "seats_available": 0, "capacity": 40, "waitlist_available": 9, "status": "FULL"}
+      ]
+    },
+    {
+      "subject": "Information Systems",
+      "course_number": "370",
+      "title": "NETWORK ARCHITECTURE",
+      "credits": 3,
+      "prerequisites": ["Information Systems 300"],
+      "sections": [
+        {"section": "002", "crn": 50464, "instructor": "Romeo Gardner", "days": ["M", "W"], "time": "02:00 PM - 03:15 PM", "modality": "Face-to-Face", "seats_available": 6, "capacity": 40, "waitlist_available": 10},
+        {"section": "902", "crn": 45083, "instructor": "Vipandeep Singh Rataul", "days": ["T"], "time": "07:00 PM - 09:40 PM", "modality": "Online-synchronous", "seats_available": 13, "capacity": 40, "waitlist_available": 10}
+      ]
+    },
+    {
+      "subject": "Information Systems",
+      "course_number": "450",
+      "title": "PROGRM FOR BUSINESS ANALYTICS",
+      "credits": 3,
+      "prerequisites": ["Information Systems 350"],
+      "sections": [
+        {"section": "001", "crn": 45084, "instructor": "Priyankar Bose", "days": ["M", "W"], "time": "09:30 AM - 10:45 AM", "modality": "Face-to-Face", "seats_available": 25, "capacity": 36, "waitlist_available": 10},
+        {"section": "901", "crn": 50630, "instructor": "Alyssa Weinstein", "days": ["M", "W"], "time": "05:30 PM - 06:45 PM", "modality": "Face-to-Face", "seats_available": 0, "capacity": 40, "waitlist_available": 6, "status": "FULL"}
+      ]
+    },
+    {
+      "subject": "Information Systems",
+      "course_number": "452",
+      "title": "AI SERVICES FOR BUSINESS",
+      "credits": 3,
+      "prerequisites": ["Information Systems 320"],
+      "sections": [
+        {"section": "001", "crn": 48197, "instructor": "Ning Luo", "days": ["M", "W"], "time": "02:00 PM - 03:15 PM", "modality": "Face-to-Face", "seats_available": 1, "capacity": 30, "waitlist_available": 10},
+        {"section": "901", "crn": 50462, "instructor": "Ning Luo", "days": ["M", "W"], "time": "04:00 PM - 05:15 PM", "modality": "Face-to-Face", "seats_available": 15, "capacity": 30, "waitlist_available": 10}
+      ]
+    },
+    {
+      "subject": "Information Systems",
+      "course_number": "462",
+      "title": "DESIGN OF AI SYSTEMS",
+      "credits": 3,
+      "prerequisites": ["Information Systems 320"],
+      "sections": [
+        {"section": "901", "crn": 48175, "instructor": "Peter Aiken", "days": ["M"], "time": "04:00 PM - 06:40 PM", "modality": "Face-to-Face", "seats_available": 0, "capacity": 40, "waitlist_available": 9, "status": "FULL"}
+      ]
+    },
+    {
+      "subject": "Information Systems",
+      "course_number": "465",
+      "title": "PROJECTS IN INFORMATION SYST",
+      "credits": 3,
+      "prerequisites": ["Information Systems 361", "Information Systems 364"],
+      "sections": [
+        {"section": "001", "crn": 48176, "instructor": "Benjamin Marlin", "days": ["T", "R"], "time": "11:00 AM - 12:15 PM", "modality": "Face-to-Face", "seats_available": 0, "capacity": 36, "waitlist_available": 8, "status": "FULL"},
+        {"section": "002", "crn": 13383, "instructor": "Christine Holzem", "days": ["T", "R"], "time": "02:00 PM - 03:15 PM", "modality": "Hybrid-synchronous", "no_cost_materials": true, "seats_available": 0, "capacity": 40, "waitlist_available": 10, "status": "FULL"},
+        {"section": "901", "crn": 50631, "instructor": "Michael McGarry", "days": ["T"], "time": "07:00 PM - 09:40 PM", "modality": "Online-synchronous", "seats_available": 21, "capacity": 40, "waitlist_available": 10}
+      ]
+    },
+    {
+      "subject": "Information Systems",
+      "course_number": "472",
+      "title": "INFRASTRUCTURE SERVICES",
+      "credits": 3,
+      "prerequisites": ["Information Systems 300"],
+      "sections": [
+        {"section": "901", "crn": 46892, "instructor": "Terry Nicholas", "days": ["W"], "time": "07:00 PM - 09:40 PM", "modality": "Face-to-Face", "seats_available": 0, "capacity": 40, "waitlist_available": 6, "status": "FULL"}
+      ]
+    },
+    {
+      "subject": "Information Systems",
+      "course_number": "474",
+      "title": "ADV NETWORKING & SECURITY",
+      "credits": 3,
+      "prerequisites": ["Information Systems 370"],
+      "sections": [
+        {"section": "001", "crn": 50815, "instructor": "Michael McGarry", "days": ["T", "R"], "time": "09:30 AM - 10:45 AM", "modality": "Online-synchronous", "seats_available": 1, "capacity": 41, "waitlist_available": 8}
+      ]
+    },
+    {
+      "subject": "Information Systems",
+      "course_number": "492",
+      "title": "INDEPENDENT STUDY",
+      "credits": 3,
+      "prerequisites": [],
+      "sections": [
+        {"section": "001", "crn": 47612, "instructor": "Michael McGarry", "days": [], "time": "TBA", "modality": "Directed Instruction", "seats_available": 0, "capacity": 0, "status": "FULL"}
+      ]
+    },
+    {
+      "subject": "Information Systems",
+      "course_number": "493",
+      "title": "INTERNSHIP IN INFO SYSTEMS",
+      "credits": 3,
+      "prerequisites": [],
+      "sections": [
+        {"section": "001", "crn": 39085, "instructor": "Brenna Ramsey", "days": [], "time": "TBA", "modality": "Field Experience", "no_cost_materials": true, "seats_available": 0, "capacity": 0, "status": "FULL"}
+      ]
+    },
+    {
+      "subject": "Information Systems",
+      "course_number": "520",
+      "title": "DATA COMMUNICATIONS",
+      "credits": 3,
+      "prerequisites": [],
+      "sections": [
+        {"section": "901", "crn": 48194, "instructor": "Promod Sreedharan", "days": ["W"], "time": "07:00 PM - 09:40 PM", "modality": "Hybrid Simulcast", "seats_available": 34, "capacity": 40}
+      ]
+    },
+    {
+      "subject": "Information Systems",
+      "course_number": "532",
+      "title": "PRACTICAL PROCESS RETHINKING",
+      "credits": 3,
+      "prerequisites": [],
+      "sections": [
+        {"section": "901", "crn": 48191, "instructor": "Peter Aiken", "days": ["T"], "time": "04:00 PM - 06:40 PM", "modality": "Face-to-Face", "seats_available": 11, "capacity": 35}
+      ]
+    },
+    {
+      "subject": "Information Systems",
+      "course_number": "544",
+      "title": "PRINCIPLES COMP & INFO SYS SEC",
+      "credits": 3,
+      "prerequisites": [],
+      "sections": [
+        {"section": "901", "crn": 50432, "instructor": "Elizabeth Baker", "days": ["M"], "time": "07:00 PM - 09:40 PM", "modality": "Face-to-Face", "seats_available": 19, "capacity": 25}
+      ]
+    },
+    {
+      "subject": "Information Systems",
+      "course_number": "601",
+      "title": "DATABASE MANAGEMENT",
+      "credits": 3,
+      "prerequisites": [],
+      "sections": [
+        {"section": "901", "crn": 50433, "instructor": "Xunyu Chen", "days": ["T", "R"], "time": "05:30 PM - 06:45 PM", "modality": "Face-to-Face", "seats_available": 7, "capacity": 25}
+      ]
+    },
+    {
+      "subject": "Information Systems",
+      "course_number": "602",
+      "title": "BIG DATA ANALYTICS CLOUD PLATF",
+      "credits": 3,
+      "prerequisites": [],
+      "sections": [
+        {"section": "901", "crn": 46894, "instructor": "Ugochukwu Etudo", "days": ["M"], "time": "07:00 PM - 09:40 PM", "modality": "Hybrid Simulcast", "seats_available": 13, "capacity": 25}
+      ]
+    },
+    {
+      "subject": "Information Systems",
+      "course_number": "610",
+      "title": "ANALYS & DESGN OF DATABASE SYS",
+      "credits": 3,
+      "prerequisites": ["Information Systems 520"],
+      "sections": [
+        {"section": "901", "crn": 48190, "instructor": "TBA", "days": ["T"], "time": "07:00 PM - 09:40 PM", "modality": "Hybrid Simulcast", "seats_available": 0, "capacity": 25, "status": "FULL"}
+      ]
+    },
+    {
+      "subject": "Information Systems",
+      "course_number": "617",
+      "title": "AI-DRIVEN TEXT ANALYSIS",
+      "credits": 3,
+      "prerequisites": [],
+      "sections": [
+        {"section": "901", "crn": 44911, "instructor": "Xunyu Chen", "days": ["M"], "time": "07:00 PM - 09:40 PM", "modality": "Hybrid Simulcast", "seats_available": 13, "capacity": 25}
+      ]
+    },
+    {
+      "subject": "Information Systems",
+      "course_number": "636",
+      "title": "SECURING CLOUD INFRASTRUCTURE",
+      "credits": 3,
+      "prerequisites": ["Information Systems 544"],
+      "sections": [
+        {"section": "901", "crn": 50813, "instructor": "Vengatesh Agaram", "days": ["T", "R"], "time": "05:30 PM - 06:45 PM", "modality": "Hybrid Simulcast", "seats_available": 17, "capacity": 25}
+      ]
+    },
+    {
+      "subject": "Information Systems",
+      "course_number": "640",
+      "title": "INFORMATION SYSTEMS MANAGEMENT",
+      "credits": 3,
+      "prerequisites": ["Information Systems 610"],
+      "sections": [
+        {"section": "901", "crn": 41258, "instructor": "Ted Maxwell", "days": ["W"], "time": "07:00 PM - 09:40 PM", "modality": "Online-synchronous", "seats_available": 15, "capacity": 25}
+      ]
+    },
+    {
+      "subject": "Information Systems",
+      "course_number": "642",
+      "title": "AI FOR BUSINESS APPLICATIONS",
+      "credits": 3,
+      "prerequisites": [],
+      "sections": [
+        {"section": "901", "crn": 52440, "instructor": "Benjamin Marlin", "days": ["T"], "time": "07:00 PM - 09:40 PM", "modality": "Hybrid Simulcast", "seats_available": 0, "capacity": 25, "status": "FULL"}
+      ]
+    },
+    {
+      "subject": "Information Systems",
+      "course_number": "645",
+      "title": "PRESCRIPTIVE ANALYTICS",
+      "credits": 3,
+      "prerequisites": [],
+      "sections": [
+        {"section": "902", "crn": 50434, "instructor": "Atma Iyer", "days": ["T", "R"], "time": "05:30 PM - 06:45 PM", "modality": "Online-synchronous", "seats_available": 1, "capacity": 25}
+      ]
+    },
+    {
+      "subject": "Information Systems",
+      "course_number": "658",
+      "title": "SECURING THE INTERNET OF THING",
+      "credits": 3,
+      "prerequisites": [],
+      "sections": [
+        {"section": "901", "crn": 40553, "instructor": "Matthew Robinett", "days": ["W"], "time": "07:00 PM - 09:40 PM", "modality": "Hybrid Simulcast", "no_cost_materials": true, "seats_available": 14, "capacity": 25}
+      ]
+    },
+    {
+      "subject": "Information Systems",
+      "course_number": "661",
+      "title": "INFO SYSTEMS FOR MANAGERS",
+      "credits": 3,
+      "prerequisites": [],
+      "sections": [
+        {"section": "901", "crn": 13399, "instructor": "Christine Holzem", "days": ["M"], "time": "07:00 PM - 09:40 PM", "modality": "Face-to-Face", "seats_available": 16, "capacity": 40}
+      ]
+    },
+    {
+      "subject": "Information Systems",
+      "course_number": "664",
+      "title": "INFO SYS FOR BUSINESS INTELL",
+      "credits": 3,
+      "prerequisites": [],
+      "sections": [
+        {"section": "901", "crn": 13400, "instructor": "One-Ki Lee", "days": ["T", "R"], "time": "05:30 PM - 06:45 PM", "modality": "Online-synchronous", "no_cost_materials": true, "seats_available": 10, "capacity": 25},
+        {"section": "902", "crn": 39226, "instructor": "Jim McCoig", "days": ["W"], "time": "07:00 PM - 09:40 PM", "modality": "Face-to-Face", "no_cost_materials": true, "seats_available": 17, "capacity": 25}
+      ]
+    }
+  ]
+}

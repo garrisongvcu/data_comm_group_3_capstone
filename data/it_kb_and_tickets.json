@@ -1,0 +1,66 @@
+{
+  "source": "VCU Knowledge Base (knowledgebase.vcu.edu) - Public Articles",
+  "support_center": {
+    "solution_id": "250730152808710",
+    "name": "VCU IT Support Center (ITSC)",
+    "phone": "804-828-2227",
+    "phone_hours": "24/7/365",
+    "email": "itsc@vcu.edu",
+    "in_person_location": "Cabell Library, Lower Level, Room B-030",
+    "in_person_hours": "Monday through Friday: 9 am - 5 pm (holiday exceptions apply)",
+    "appointments_url": "https://appointlet.vcu.edu"
+  },
+  "kb_articles": [
+    {
+      "kb_id": "240820143722127",
+      "title": "How to connect to SafeNet Wireless",
+      "category": "Network and Security",
+      "campuses": ["Monroe Park", "MCV Campus"],
+      "keywords": ["wifi", "wi-fi", "safenet", "wireless", "network", "radius.cns.vcu.edu", "eduroam", "connect", "login", "laptop", "mac", "windows", "iphone", "ipad", "android", "chromeos"],
+      "summary": "Connect to VCU SafeNet Wireless (802.1X WPA2-Enterprise, AES-CCMP) using your VCU eID and password.",
+      "steps_by_os": {
+        "windows": [
+          "Minimum requirement: Windows 10.",
+          "Click the Network icon on the bottom right taskbar, select VCU SafeNet Wireless, and click Connect.",
+          "When prompted, enter your VCU eID (username) and VCU eID password, then click Connect."
+        ],
+        "macos": [
+          "Minimum requirement: macOS 11 Big Sur.",
+          "Click the Wi-Fi icon in the top-right menu bar and select VCU SafeNet Wireless.",
+          "Enter your VCU eID and password, then accept the certificate from radius.cns.vcu.edu."
+        ],
+        "ios_ipados": [
+          "Minimum requirement: iOS/iPadOS 15.",
+          "Select VCU SafeNet Wireless, enter your VCU eID and password, and trust radius.cns.vcu.edu."
+        ],
+        "android": [
+          "EAP Method: PEAP; Phase 2 Authentication: MSCHAPV2; CA Certificate: Use System Certificates (or Trust on First Use); Domain: vcu.edu; Identity: VCU eID; Anonymous Identity: leave blank.",
+          "Note: Google Pixel devices on Android 17 may experience SafeNet connection issues following the November 2026 update."
+        ],
+        "chromeos": [
+          "Minimum requirement: ChromeOS 56.",
+          "Select VCU SafeNet Wireless, set Security: EAP, EAP method: PEAP, Phase 2: MSCHAPv2, Server CA certificate: Do not check, Domain: vcu.edu, Identity: VCU eID, and leave Anonymous Identity blank."
+        ],
+        "guest_fallback": "Students can temporarily use VCU Guest Wireless while troubleshooting SafeNet Wireless."
+      },
+      "escalation_contact": "IT Support Center at 804-828-2227 or itsc@vcu.edu"
+    },
+    {
+      "kb_id": "250730152808710",
+      "title": "IT Support Center Contact & Walk-In Hours",
+      "category": "IT Operations",
+      "keywords": ["helpdesk", "itsc", "support", "contact", "phone", "email", "cabell", "walk-in", "appointment", "equipment", "loan"],
+      "summary": "24/7/365 phone support at 804-828-2227, email at itsc@vcu.edu, and walk-in support at Cabell Library Lower Level Room B-030 (Mon-Fri 9 am - 5 pm).",
+      "escalation_contact": "IT Support Center at 804-828-2227 or itsc@vcu.edu"
+    },
+    {
+      "kb_id": "KB-ENTRA-DUO",
+      "title": "VCU eID, Entra ID Sign-In, & DUO 2-Factor Authentication",
+      "category": "Access and Identity Management",
+      "keywords": ["eid", "password", "login", "sign in", "entra", "cas", "duo", "2fa", "mfa", "disabled", "account", "canvas", "eservices"],
+      "summary": "VCU applications authenticate via Entra ID and DUO 2-Factor Authentication using your VCU eID. If your DUO account is disabled or locked, contact ITSC to verify identity and re-enable access.",
+      "escalation_contact": "IT Support Center at 804-828-2227 or itsc@vcu.edu"
+    }
+  ],
+  "draft_tickets": []
+}

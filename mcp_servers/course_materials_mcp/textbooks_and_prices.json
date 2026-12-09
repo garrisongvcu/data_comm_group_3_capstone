@@ -1,0 +1,193 @@
+{
+  "term": "Spring 2027",
+  "source": "VCU Bookstore (Barnes & Noble College) - Spring 2027 Course Materials",
+  "action_policy": "Read, suggest, and compare prices only; no financial transactions or purchases executed.",
+  "courses": [
+    {
+      "course": "Information Systems 601",
+      "section": "901",
+      "instructor": "CHEN",
+      "status": "required",
+      "books": [
+        {
+          "isbn": "9780134773650",
+          "title": "Modern Database Management",
+          "authors": "Hoffer, Jeffrey A. / Ramesh, V. / Topi, Heikki",
+          "edition": "13TH 19",
+          "publisher": "RENT PEARS",
+          "required": true,
+          "print_rental_usd": 96.99,
+          "print_rental_due": "2027-05-13",
+          "digital_rental_180d_usd": 64.98,
+          "digital_purchase_1825d_usd": 94.99,
+          "bookstore_best_deal": "Print Rental ($96.99); lowest cost option is 180-Day Digital Rental ($64.98)",
+          "note": "Print rental only until rental period begins; cannot be purchased outright upfront."
+        },
+        {
+          "isbn": "9780137305940",
+          "title": "Modern Database Management (Pearson+)",
+          "authors": "Hoffer, Jeffrey A.",
+          "edition": "13TH 19",
+          "publisher": "PEARSON+",
+          "required": true,
+          "digital_purchase_1825d_usd": 101.31,
+          "bookstore_best_deal": "Digital Purchase ($101.31, 1825-day access)"
+        }
+      ]
+    },
+    {
+      "course": "Information Systems 602",
+      "section": "901",
+      "instructor": "ETUDO",
+      "status": "pending",
+      "books": [],
+      "note": "Course Materials Selection Pending at VCU Bookstore."
+    },
+    {
+      "course": "Information Systems 610",
+      "section": "901",
+      "instructor": "COSS",
+      "status": "pending",
+      "books": [
+        {
+          "isbn": "978-0130000610",
+          "title": "Enterprise Systems & Architecture (Practice Edition - Reference Estimate)",
+          "required": false,
+          "print_rental_usd": 44.00,
+          "used_print_buy_usd": 78.00,
+          "new_print_buy_usd": 115.00,
+          "digital_rental_180d_usd": 42.00,
+          "bookstore_best_deal": "Official VCU Bookstore selection is pending; estimated term rental (~$44) saves ~62% vs. new purchase ($115)."
+        }
+      ],
+      "note": "Course Materials Selection Pending at VCU Bookstore; showing reference edition comparison."
+    },
+    {
+      "course": "Information Systems 617",
+      "section": "901",
+      "instructor": "CHEN",
+      "status": "no_materials_required",
+      "books": [],
+      "note": "No Course Materials Required. This course requires no purchased materials."
+    },
+    {
+      "course": "Information Systems 636",
+      "section": "901",
+      "instructor": "AGARAM",
+      "status": "no_materials_required",
+      "books": [],
+      "note": "No Course Materials Required. This course requires no purchased materials."
+    },
+    {
+      "course": "Information Systems 640",
+      "section": "901",
+      "instructor": "MAXWELL",
+      "status": "pending",
+      "books": [],
+      "note": "Course Materials Selection Pending at VCU Bookstore."
+    },
+    {
+      "course": "Information Systems 642",
+      "section": "901",
+      "instructor": "MARLIN",
+      "status": "pending",
+      "books": [],
+      "note": "Course Materials Selection Pending at VCU Bookstore."
+    },
+    {
+      "course": "Information Systems 645",
+      "section": "901",
+      "instructor": "IYER",
+      "status": "recommended",
+      "books": [
+        {
+          "isbn": "9781337406659",
+          "title": "Practical Management Science",
+          "authors": "Winston, Wayne L.",
+          "edition": "6TH 19",
+          "publisher": "CENGAGE L",
+          "required": false,
+          "used_print_rental_usd": 161.50,
+          "new_print_rental_usd": 288.95,
+          "print_rental_due": "2027-05-13",
+          "used_print_buy_usd": 254.96,
+          "new_print_buy_usd": 339.95,
+          "digital_rental_180d_usd": 76.99,
+          "digital_rental_365d_usd": 105.99,
+          "digital_purchase_1825d_usd": 134.99,
+          "bookstore_best_deal": "Used Print Rental ($161.50, saves 52% vs. new print) or 180-Day Digital Rental ($76.99)"
+        },
+        {
+          "isbn": "9780357902202",
+          "title": "Business Analytics",
+          "authors": "Camm, Jeffrey D.",
+          "edition": "5TH 24",
+          "publisher": "CENGAGE L",
+          "required": false,
+          "used_print_rental_usd": 161.50,
+          "new_print_rental_usd": 288.95,
+          "print_rental_due": "2027-05-13",
+          "used_print_buy_usd": 254.96,
+          "new_print_buy_usd": 339.95,
+          "digital_rental_180d_usd": 76.99,
+          "digital_rental_365d_usd": 105.99,
+          "digital_purchase_1825d_usd": 134.99,
+          "bookstore_best_deal": "Used Print Rental ($161.50, saves 52% vs. new print) or 180-Day Digital Rental ($76.99)"
+        }
+      ]
+    },
+    {
+      "course": "Information Systems 658",
+      "section": "901",
+      "instructor": "ROBINETT",
+      "status": "pending",
+      "books": [],
+      "note": "Course Materials Selection Pending at VCU Bookstore."
+    },
+    {
+      "course": "Information Systems 661",
+      "section": "901",
+      "instructor": "HOLZEM",
+      "status": "required",
+      "books": [
+        {
+          "isbn": "8220158254441",
+          "title": "Information Systems and AI: A Manager's Guide to Harnessing Technology v12.0 - Standard Access Code",
+          "authors": "John Gallaugher",
+          "edition": "27",
+          "publisher": "FLATW ACC",
+          "required": true,
+          "digital_purchase_1825d_usd": 74.35,
+          "bookstore_best_deal": "Digital Purchase ($74.35, 1825-day online access)"
+        }
+      ]
+    },
+    {
+      "course": "Information Systems 664",
+      "section": "901",
+      "instructor": "LEE",
+      "status": "required",
+      "books": [
+        {
+          "isbn": "8220147595630",
+          "title": "Business Intelligence, Analytics, Data Science, and AI (Pearson+)",
+          "authors": "Ramesh Sharda; Dursun Delen; Efraim Turban",
+          "edition": "6TH 27",
+          "publisher": "PEARSON+",
+          "required": true,
+          "digital_rental_180d_usd": 64.98,
+          "digital_purchase_1825d_usd": 101.31,
+          "bookstore_best_deal": "180-Day Digital Rental ($64.98) saves $36.33 vs. Digital Purchase ($101.31)"
+        }
+      ]
+    },
+    {
+      "course": "Information Systems 697",
+      "section": "001",
+      "instructor": "LEE",
+      "status": "no_materials_required",
+      "books": [],
+      "note": "No Course Materials Required. This course requires no purchased materials."
+    }
+  ]
+}
