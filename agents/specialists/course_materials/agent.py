@@ -87,7 +87,12 @@ async def a2a_endpoint(raw_req: Request):
             for b in entry.get("books", []):
                 deals = await call_mcp(client, "get_price_history_and_deals", {"isbn": b["isbn"]})
                 course_books.append({**b, "pricing": deals})
-            enriched.append({"course": entry.get("course"), "books": course_books})
+            enriched.append({
+                "course": entry.get("course"),
+                "status": entry.get("status", "listed"),
+                "note": entry.get("note", ""),
+                "books": course_books,
+            })
 
     return {"jsonrpc": "2.0", "id": req_id, "result": {"materials": enriched}}
 

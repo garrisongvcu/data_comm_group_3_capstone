@@ -1,127 +1,116 @@
+import json
 import os
+from pathlib import Path
 from typing import Any, Dict, List
-from fastapi import FastAPI
-from pydantic import BaseModel
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
-app = FastAPI(title="course-materials-mcp")
-
-# Synthetic textbook catalog & 6-month price history (no real records or purchases)
-BOOKS_BY_COURSE: Dict[str, List[Dict[str, Any]]] = {
-    "Information Systems 610": [
-        {
-            "isbn": "978-0130000610",
-            "title": "Enterprise Systems & Architecture (Practice Edition)",
-            "required": True,
-        }
-    ],
-    "Information Systems 640": [
-        {
-            "isbn": "978-0130000640",
-            "title": "Data Communications & Distributed Systems (Practice Edition)",
-            "required": True,
-        }
-    ],
-}
-
-PRICE_HISTORY: Dict[str, Dict[str, Any]] = {
-    "978-0130000610": {
-        "six_month_low_usd": 42.00,
-        "six_month_high_usd": 128.00,
-        "current_buy_usd": 115.00,
-        "current_rent_term_usd": 44.00,
-        "recommendation": "Rent for the term (suggest/compare only; no purchase executed).",
-    },
-    "978-0130000640": {
-        "six_month_low_usd": 38.00,
-        "six_month_high_usd": 119.00,
-        "current_buy_usd": 108.00,
-        "current_rent_term_usd": 39.00,
-        "recommendation": "Rent for the term (suggest/compare only; no purchase executed).",
-    },
-}
+app = FastAPI(title="VCU Course Materials MCP Server")
+BASE_DIR = Path(__file__).parent
+BOOKSTORE_DATA = json.loads((BASE_DIR / "textbooks_and_prices.json").read_text())
 
 
-def get_course_books(courses: List[str]) -> Dict[str, Any]:
-    items = []
-    for course in courses:
-        books = BOOKS_BY_COURSE.get(
-            course,
-            [
-                {
-                    "isbn": "978-0130000000",
-                    "title": f"General Course Reader for {course} (Practice)",
-                    "required": False,
+def get_books_for_courses(courses: List[str]) -> Dict[str, Any]:
+    results = []
+    for query_course in courses:
+        q_norm = query_course.strip().lower()
+        matched = None
+        for entry in BOOKSTORE_DATA.get("courses", []):
+            c_norm = entry["course"].lower()
+            short_code = c_norm.replace("information systems", "info")
+            if q_norm == c_norm or q_norm == short_code or q_norm in c_norm:
+                matched = entry
+                break
+        if matched:
+            results.append(matched)
+        else:
+            results.append({
+                "course": query_course,
+                "status": "not_listed",
+                "books": [],
+                "note": "No bookstore listing found for this course; check VCU Barnes & Noble portal.",
+            })
+    return {
+        "term": BOOKSTORE_DATA.get("term"),
+        "source": BOOKSTORE_DATA.get("source"),
+        "courses": results,
+    }
+
+
+def get_pricing_for_isbn(isbn: str) -> Dict[str, Any]:
+    target = isbn.replace("-", "").strip()
+    for entry in BOOKSTORE_DATA.get("courses", []):
+        for book in entry.get("books", []):
+            b_isbn = str(book.get("isbn", "")).replace("-", "").strip()
+            if b_isbn == target:
+                return {
+                    "isbn": book["isbn"],
+                    "title": book["title"],
+                    "course": entry["course"],
+                    "pricing_options": {
+                        k: v for k, v in book.items()
+                        if k.endswith("_usd") or k in ("print_rental_due", "bookstore_best_deal", "note")
+                    },
+                    "recommendation": f"{book.get('bookstore_best_deal', 'Compare rental vs. digital options')} (suggest/compare only; no purchase executed).",
                 }
-            ],
-        )
-        items.append({"course": course, "books": books})
-    return {"courses": items}
-
-
-def get_price_history_and_deals(isbn: str) -> Dict[str, Any]:
-    pricing = PRICE_HISTORY.get(
-        isbn,
-        {
-            "six_month_low_usd": 35.00,
-            "six_month_high_usd": 95.00,
-            "current_buy_usd": 85.00,
-            "current_rent_term_usd": 35.00,
-            "recommendation": "Compare rental vs. used copy before deciding.",
-        },
-    )
-    return {"isbn": isbn, **pricing}
-
-
-class JsonRpcRequest(BaseModel):
-    jsonrpc: str = "2.0"
-    id: Any = 1
-    method: str
-    params: Dict[str, Any] = {}
+    return {
+        "isbn": isbn,
+        "recommendation": "ISBN not found in Spring 2027 staged catalog (suggest/compare only; no purchase executed).",
+    }
 
 
 @app.get("/health")
 def health() -> Dict[str, str]:
-    return {"status": "ok", "service": "course-materials-mcp"}
+    return {"status": "ok", "server": "course-materials-mcp", "courses": str(len(BOOKSTORE_DATA.get("courses", [])))}
 
 
 @app.post("/mcp")
-def mcp_endpoint(req: JsonRpcRequest) -> Dict[str, Any]:
-    if req.method == "initialize":
+async def mcp_endpoint(raw_req: Request):
+    raw_bytes = await raw_req.body()
+    try:
+        data = json.loads(raw_bytes.decode("utf-8"))
+    except Exception as exc:
+        return JSONResponse(
+            status_code=400,
+            content={"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": f"Parse error: {exc}"}},
+        )
+
+    req_id = data.get("id")
+    method = data.get("method")
+    params = data.get("params") or {}
+
+    if method == "tools/list":
         return {
             "jsonrpc": "2.0",
-            "id": req.id,
-            "result": {
-                "protocolVersion": "2024-11-05",
-                "serverInfo": {"name": "course-materials-mcp", "version": "0.1.0"},
-                "capabilities": {"tools": {}},
-            },
-        }
-    if req.method == "tools/list":
-        return {
-            "jsonrpc": "2.0",
-            "id": req.id,
+            "id": req_id,
             "result": {
                 "tools": [
-                    {"name": "get_course_books", "description": "Look up textbooks and ISBNs for courses."},
-                    {"name": "get_price_history_and_deals", "description": "Compare 6-month buy vs. rent prices."},
+                    {"name": "get_course_books", "description": "Look up required/recommended Spring 2027 VCU Bookstore materials"},
+                    {"name": "get_price_history_and_deals", "description": "Compare print rental, digital rental, and purchase deals by ISBN"},
                 ]
             },
         }
-    if req.method == "tools/call":
-        tool_name = req.params.get("name")
-        args = req.params.get("arguments", {})
+
+    if method == "tools/call":
+        tool_name = params.get("name")
+        args = params.get("arguments") or {}
         if tool_name == "get_course_books":
-            data = get_course_books(courses=list(args.get("courses", [])))
+            out = get_books_for_courses(list(args.get("courses", [])))
         elif tool_name == "get_price_history_and_deals":
-            data = get_price_history_and_deals(isbn=str(args.get("isbn", "")))
+            out = get_pricing_for_isbn(str(args.get("isbn", "")))
         else:
-            return {"jsonrpc": "2.0", "id": req.id, "error": {"code": -32601, "message": f"Unknown tool: {tool_name}"}}
+            return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Tool not found: {tool_name}"}}
+
         return {
             "jsonrpc": "2.0",
-            "id": req.id,
-            "result": {"content": [{"type": "text", "text": str(data)}], "structuredContent": data},
+            "id": req_id,
+            "result": {
+                "content": [{"type": "text", "text": json.dumps(out)}],
+                "structuredContent": out,
+            },
         }
-    return {"jsonrpc": "2.0", "id": req.id, "error": {"code": -32601, "message": f"Method not found: {req.method}"}}
+
+    return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Method not found: {method}"}}
 
 
 if __name__ == "__main__":
